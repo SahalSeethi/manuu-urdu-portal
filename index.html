@@ -381,8 +381,12 @@
     const STORAGE_KEY = 'manuu_ba_urdu_portal_v6';
     const AUTH_SESSION_KEY = 'manuu_ba_urdu_auth_session_v1';
     const SHEETS_URL_KEY = 'manuu_urdu_sheets_webapp_url';
-    let sheetsWebAppUrl = '';
-    try { sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || ''; } catch (e) {}
+    const DEFAULT_SHEETS_WEBAPP_URL = 'PASTE_YOUR_EXEC_URL_HERE';
+    let sheetsWebAppUrl = DEFAULT_SHEETS_WEBAPP_URL;
+    try {
+      const savedUrl = localStorage.getItem(SHEETS_URL_KEY);
+      if (savedUrl) sheetsWebAppUrl = savedUrl;
+    } catch (e) {}
 
     const DEFAULT_STATE = {
       adminPassword: 'admin123',
@@ -4660,8 +4664,7 @@ function renderAdminProfileEditorView() {
       console.warn('Handled async rejection:', event.reason);
     });
 
-    window.onload = function () {
-      checkProjectReminders();
+    window.onload = async function () {      checkProjectReminders();
       syncAuthHints();
       updateHeaderInfo();
       renderNavTabs();
@@ -4672,8 +4675,14 @@ function renderAdminProfileEditorView() {
           const parsed = JSON.parse(savedSession);
           if (parsed && (parsed.role === 'student' || parsed.role === 'admin')) {
             completeAuthentication(parsed.role);
-          }
+          // Auto-pull latest data from "MANUU Urdu" Google Sheet on every device load
+      if (sheetsWebAppUrl) {
+        try {
+          await pullStateFromGoogleSheet();
+        } catch (e) {
+          console.warn('Auto-sync skipped:', e);
         }
+       }
       } catch (e) {}
     };
   </script>
