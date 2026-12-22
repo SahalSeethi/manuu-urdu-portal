@@ -2057,6 +2057,11 @@
       const mat = appState.studyMaterials.find(m => m.id === matId);
       if (!mat) return;
 
+      if (!mat.fileDataUrl && mat.externalLink) {
+        window.open(mat.externalLink, '_blank', 'noopener');
+        return;
+      }
+
       document.getElementById('mat-viewer-subtitle').textContent = `Sem ${toRoman(mat.semNumber)} • ${mat.subjectCode} • ${mat.type}`;
       document.getElementById('mat-viewer-title').textContent = mat.title;
       const dlBtn = document.getElementById('mat-viewer-download-btn');
@@ -2160,6 +2165,8 @@
         a.download = mat.fileName || `${mat.subjectCode}_Study_Material`;
         a.click();
         showToast(`Downloading ${mat.fileName || 'study material'}...`, 'success');
+      } else if (mat.externalLink) {
+        window.open(mat.externalLink, '_blank', 'noopener');
       } else {
         downloadGeneratedNote(matId);
       }
