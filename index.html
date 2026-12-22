@@ -4180,19 +4180,45 @@
       saveState();
     }
 
-    function renderAdminProfileEditorView() {
+function renderAdminProfileEditorView() {
       const p = appState.profile;
       return `
         <div class="max-w-4xl mx-auto space-y-6">
           <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
-                <h2 class="text-xl font-extrabold text-[#0f2942]">Edit Student Profile, Passwords & Backup</h2>
+                <h2 class="text-xl font-extrabold text-[#0f2942]">Edit Student Profile, Photo, Signature & Passwords</h2>
                 <p class="text-xs text-slate-500">Every detail on the Hall Ticket, Grade Cards, and Login screen updates immediately.</p>
               </div>
               <button onclick="saveProfileChanges()" class="px-5 py-2.5 rounded-xl bg-[#1b6b4a] hover:bg-[#145339] text-white font-bold text-xs shadow">
                 💾 Save All Changes
               </button>
+            </div>
+
+            <!-- Student Photo & Signature Uploaders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="flex items-center gap-4">
+                <img id="preview-prof-photo" src="${p.photoUrl}" alt="Student Photo" class="w-16 h-20 rounded-xl object-cover border-2 border-[#0f2942] bg-white shadow-sm flex-shrink-0" />
+                <div class="space-y-1.5 text-xs">
+                  <div class="font-extrabold text-[#0f2942]">Student Photograph</div>
+                  <div class="text-[11px] text-slate-500">Shown on Header, Profile, Hall Ticket & Grade Card.</div>
+                  <label class="cursor-pointer inline-block px-3 py-1.5 rounded-lg bg-[#0f2942] hover:bg-[#193d61] text-white font-bold text-xs shadow-sm">
+                    📷 Upload Photo
+                    <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <img id="preview-prof-sign" src="${p.signatureUrl}" alt="Student Signature" class="w-28 h-12 rounded-lg object-contain border border-slate-300 bg-white p-1 flex-shrink-0" />
+                <div class="space-y-1.5 text-xs">
+                  <div class="font-extrabold text-[#0f2942]">Specimen Signature</div>
+                  <div class="text-[11px] text-slate-500">Shown on Profile, Hall Ticket & Grade Card.</div>
+                  <label class="cursor-pointer inline-block px-3 py-1.5 rounded-lg bg-[#1b6b4a] hover:bg-[#145339] text-white font-bold text-xs shadow-sm">
+                    ✍️ Upload Signature
+                    <input type="file" accept="image/*" onchange="handleProfileSignatureUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -4202,6 +4228,16 @@
               <div><label class="block font-bold text-slate-600 mb-1">Admin Passcode</label><input id="prof-adminPassword" type="text" value="${appState.adminAccount.password || 'admin123'}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" /></div>
               <div><label class="block font-bold text-slate-600 mb-1">Roll Number</label><input id="prof-rollNo" type="text" value="${p.rollNo}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" /></div>
               <div><label class="block font-bold text-slate-600 mb-1">Active Semester</label><input id="prof-activeSemester" type="number" min="1" max="6" value="${p.activeSemester}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Father's / Guardian's Name</label><input id="prof-fatherName" type="text" value="${p.fatherName}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Mother's Name</label><input id="prof-motherName" type="text" value="${p.motherName}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Date of Birth</label><input id="prof-dob" type="date" value="${p.dob}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Programme</label><input id="prof-programme" type="text" value="${p.programme}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Academic Batch</label><input id="prof-batch" type="text" value="${p.batch}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Study Centre Code</label><input id="prof-studyCentreCode" type="text" value="${p.studyCentreCode}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div class="sm:col-span-2"><label class="block font-bold text-slate-600 mb-1">Regional Centre</label><input id="prof-regionalCentre" type="text" value="${p.regionalCentre}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Registered Email</label><input id="prof-email" type="email" value="${p.email}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Mobile Number</label><input id="prof-phone" type="text" value="${p.phone}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div class="sm:col-span-2"><label class="block font-bold text-slate-600 mb-1">Permanent Address</label><textarea id="prof-address" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300">${p.address}</textarea></div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
@@ -4231,6 +4267,40 @@
           </div>
         </div>
       `;
+    }
+
+    async function handleProfilePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 480, 0.82);
+        appState.profile.photoUrl = dataUrl;
+        saveState();
+        renderCurrentView();
+        showToast('Student photograph updated!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not upload photo. Please select a valid image.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function handleProfileSignatureUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 480, 0.82);
+        appState.profile.signatureUrl = dataUrl;
+        saveState();
+        renderCurrentView();
+        showToast('Student signature updated!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not upload signature. Please select a valid image.', 'error');
+      } finally {
+        event.target.value = '';
+      }
     }
 
     function exportPortalBackup() {
