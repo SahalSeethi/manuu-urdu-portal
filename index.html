@@ -4664,7 +4664,8 @@ function renderAdminProfileEditorView() {
       console.warn('Handled async rejection:', event.reason);
     });
 
-    window.onload = async function () {      checkProjectReminders();
+    window.onload = async function () {
+      checkProjectReminders();
       syncAuthHints();
       updateHeaderInfo();
       renderNavTabs();
@@ -4675,15 +4676,17 @@ function renderAdminProfileEditorView() {
           const parsed = JSON.parse(savedSession);
           if (parsed && (parsed.role === 'student' || parsed.role === 'admin')) {
             completeAuthentication(parsed.role);
-          // Auto-pull latest data from "MANUU Urdu" Google Sheet on every device load
+          }
+        }
+      } catch (e) {}
+      // Auto-pull latest data from "MANUU Urdu" Google Sheet on every device load
       if (sheetsWebAppUrl) {
         try {
           await pullStateFromGoogleSheet();
         } catch (e) {
           console.warn('Auto-sync skipped:', e);
         }
-       }
-      } catch (e) {}
+      }
     };
   </script>
 </body>
